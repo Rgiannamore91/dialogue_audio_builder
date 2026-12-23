@@ -1,0 +1,358 @@
+{
+    "men": {
+        "zh-CN-Yunxiao:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunyi:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunfan:DragonHDLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunqi:DragonHDOmniLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunxiNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunjianNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunyangNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunfan:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunfanMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunfeng:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunfengNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunhan:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunhaoNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunjie:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunjieNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunxi:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunxia:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunxiaNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunxiaoMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunye:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunyeNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunyiMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, YunzeNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Bo:MAI-Voice-2-Flash": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Bo:MAI-Voice-2.1-Flash": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Grant:MAI-Voice-2.1-Flash": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Wei:MAI-Voice-2-Flash": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Wei:MAI-Voice-2.1-Flash": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Yunfan:DragonLatestNeural": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Bo:MAI-Voice-2": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Bo:MAI-Voice-2.1": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Grant:MAI-Voice-2.1": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Wei:MAI-Voice-2": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Wei:MAI-Voice-2.1": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-TW, YunJheNeural)": {
+            "gender": "SynthesisVoiceGender.Male",
+            "locale": "zh-TW"
+        }
+    },
+    "women": {
+        "zh-CN-Xiaoxiao:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoxiao2:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaochen:DragonHDLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoyue:DragonHDOmniLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Maroonallegro:DragonHDOmniLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoxiaoNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoyiNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaochenNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaochen:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaochenMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaohan:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaohanNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoke:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaomengNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaomo:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaomoNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoqi:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoqiuNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaorou:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaorouNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoruiNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoshuang:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoshuangMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoshuangNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoxiaoDialectsNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN",
+            "comment": "Invalid"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoxiaoMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoyanNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoyi:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoyou:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoyouMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoyouNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoyu:DragonHDFlashLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaoyuMultilingualNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-CN, XiaozhenNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Harper:MAI-Voice-2.1-Flash": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN",
+            "comment": "Invalid"
+        },
+        "zh-CN-Lan:MAI-Voice-2-Flash": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN",
+            "comment":"Invalid"
+        },
+        "zh-CN-Lan:MAI-Voice-2.1-Flash": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN",
+            "comment":"Invalid"
+        },
+        "zh-CN-Mei:MAI-Voice-2-Flash": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Mei:MAI-Voice-2.1-Flash": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoqi:DragonLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoshuang:DragonLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaoyou:DragonLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Harper:MAI-Voice-2.1": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN",
+            "comment": "Invalid"
+        },
+        "zh-CN-Lan:MAI-Voice-2": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN",
+            "comment":"Invalid"
+        },
+        "zh-CN-Lan:MAI-Voice-2.1": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN",
+            "comment":"Invalid"
+        },
+        "zh-CN-Mei:MAI-Voice-2": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Mei:MAI-Voice-2.1": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "zh-CN-Xiaochen:DragonHDV3Neural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-CN"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-TW, HsiaoChenNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-TW"
+        },
+        "Microsoft Server Speech Text to Speech Voice (zh-TW, HsiaoYuNeural)": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-TW"
+        },
+        "zh-TW-HsiaoChen:DragonLatestNeural": {
+            "gender": "SynthesisVoiceGender.Female",
+            "locale": "zh-TW"
+        }
+    }
+}
