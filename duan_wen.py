@@ -59,7 +59,7 @@ class DuanWen:
         voices: list[speechsdk.VoiceInfo] = self.__get_synthesizer().get_voices_async().get()
         voice_list: list[dict[str,str]] = []
         for voice in voices.voices:
-            if voice.locale in self.__options and voice.name not in self.__reject_pile:
+            if str(voice.locale) in self.__options and str(voice.name) not in self.__reject_pile:
                 voice_list.append({str(voice.name): str(voice.locale)})
         return voice_list
 

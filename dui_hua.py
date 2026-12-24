@@ -12,17 +12,18 @@ class DuiHua:
             text: str, 
             text_name: str, 
             save_location: str,  
+            has_narration: bool,
             reject_pile: list[str], 
             options: list[str], 
             character_info: dict[str, str]):
         self.__text: str = text
         self.__text_name: str = text_name
         self.__save_location: str = save_location
+        self.__has_narration: bool = has_narration
         self.__reject_pile: list[str] = reject_pile
         self.__options: list[str] = options
         self.__character_info: dict[str, str] = character_info
         self.__client: AzureClient = AzureClient().get_client()
-        self.__voice_list: list[dict[str,str]] = self.__get_voice_list()
         self.__PARSING_MODEL: str = "qwen3:1.7b"
         self.__SYSTEM_PROMPT: str = """
             你是一名中文教材对话文本分析助手。
@@ -136,16 +137,47 @@ class DuiHua:
             audio_config=None,
         )  
           
-    def __get_voice_list(self) -> list[dict[str,str]]:
+    def __get_voice_list(self) -> tuple[list[str],list[str]]:
         voices: list[speechsdk.VoiceInfo] = self.__get_synthesizer().get_voices_async().get()
-        voice_list: list[dict[str,str]] = []
+        female_voices = []
+        male_voices = []
         for voice in voices.voices:
-            if voice.locale in self.__options and voice.name not in self.__reject_pile:
-                voice_list.append({str(voice.name): str(voice.gender)})
-        return voice_list
+            if str(voice.locale) in self.__options and str(voice.name) not in self.__reject_pile:
+                if str(voice.gender) == "SynthesisVoiceGender.Female":
+                    female_voices.append(str(voice.name))
+                else:
+                    male_voices.append(str(voice.name))
+        return female_voices, male_voices
 
-    def __get_voice_index(self) -> int:
-        return random.randrange(len(self.__voice_list)) 
+    def __get_male_female_char_list(self) -> tuple[list[str], list[str]]:
+        women: list[str] = []
+        men: list[str] = []
+        for key, value in self.__character_info.items():
+            if self.__character_info[key] == "Female":
+                women.append(key)
+            else:
+                men.append(key)
+        return women, men
+
+    def __get_character_voice_map(self) -> dict[str, str]:
+        women, men = self.__get_male_female_char_list()
+        female_voices, male_voices = self.__get_voice_list()
+        selected_females: list[int] = random.sample(range(len(female_voices)), len(women))
+        selected_males: list[int] = random.sample(range(len(male_voices)), len(men))
+        character_voice_map: dict[str, str] = {}
+        for woman, selected_female in zip(women, selected_females):
+            character_voice_map[woman] = female_voices[selected_female]
+        for man, selected_male in zip(men, selected_males):
+            character_voice_map[man] = male_voices[selected_male]
+        if self.__has_narration:
+            combined_char = women + men
+            combined_voices = female_voices + male_voices
+            for key in character_voice_map:
+                if character_voice_map[key] in combined_voices:
+                    combined_voices.remove(character_voice_map[key])
+            narrator_pos: int = random.randrange(len(combined_voices))
+            character_voice_map["旁白"] = combined_voices[narrator_pos]
+        return character_voice_map
 
     def __build_user_prompt(self) -> str:
         return f"""
@@ -156,6 +188,7 @@ class DuiHua:
 
             {self.__text}
         """
+    
     def __get_dialogue_map(self) -> list[dict[str, str]]:
         response = ollama.chat(
             model=self.__PARSING_MODEL,
@@ -170,11 +203,3 @@ class DuiHua:
         )
         result: dict = json.loads(response.message.content)
         return result["dialogue"]
-
-    """
-    TODO: 
-    Create function that separates male and female characters into separate lists, 
-    create function that separates voice options into male and female,
-    create function randomly assigns voices to and maps each character to a voice.
-    """
-
