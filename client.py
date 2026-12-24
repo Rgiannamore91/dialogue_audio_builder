@@ -1,6 +1,8 @@
 import os
 import certifi
 os.environ["SSL_CERT_FILE"] = certifi.where()
+import requests
+import time
 import azure.cognitiveservices.speech as speechsdk
 
 class AzureClient:
@@ -33,7 +35,7 @@ class AzureClient:
         with open(location, "w", encoding="utf-8") as file:
             endpoint: str = ""
             while not endpoint:
-                endpoint = input("Enter your Endpoint Key: ")
+                endpoint = input("Enter your Endpoint: ")
                 if not endpoint:
                     print("Endpoint value cannot be empty.")
             file.write(endpoint)
@@ -101,3 +103,116 @@ class AzureClient:
                 self.__api_key = new_key
                 self.__region = new_region
         return client
+
+class QwenClient:
+    def __init__(self):
+        self.__ENDPOINT_URL: str = self.__get_api_endpoint()
+        self.__HF_TOKEN: str = self.__get_hf_token()
+        self.__ENDPOINT_MODEL: str = "Qwen/Qwen3-1.7B"
+        self.__REQUEST_TIMEOUT: int = 300
+        self.__MAX_RETRIES: int = 8
+        self.__RETRY_DELAY: int = 15
+        self.__CHAT_COMPLETIONS_URL: str = f"{self.__ENDPOINT_URL}/v1/chat/completions"
+
+    def __input_endpoint(self, location: str) -> None:
+        with open(location, "w", encoding="utf-8") as file:
+            endpoint: str = ""
+            while not endpoint:
+                endpoint = input("Enter your Endpoint: ")
+                if not endpoint:
+                    print("Endpoint value cannot be empty.")
+            file.write(endpoint)
+        file.close()
+
+    def __get_api_endpoint(self) -> str:
+        location: str = "Qwen_endpoint.txt"
+        endpoint: str = ""
+        while not endpoint.strip():
+            if os.path.exists(location):
+                endpoint = open(location, "r", encoding="utf-8").read()
+            else:
+                self.__input_endpoint(location)
+        return endpoint.strip()
+
+    def __input_hf_token(self, location: str) -> None:
+        with open(location, "w", encoding="utf-8") as file:
+            hf_token: str = ""
+            while not hf_token:
+                hf_token = input("Enter your HF Token: ")
+                if not hf_token:
+                    print("HF Token cannot be empty.")
+            file.write(hf_token)
+        file.close()
+
+    def __get_hf_token(self) -> str:
+        location: str = "Qwen_HF_token.txt"
+        hf_token: str = ""
+        while not hf_token.strip():
+            if os.path.exists(location):
+                hf_token = open(location, "r", encoding="utf-8").read()
+            else:
+                self.__input_hf_token()
+        return hf_token.strip()
+
+    def __init_session(self) -> requests.Session:
+        session = requests.Session()
+        session.headers.update({
+            "Authorization": f"Bearer {self.__HF_TOKEN}",
+            "Content-Type": "application/json",
+            "Accept": "application/json", 
+        })
+        return session
+
+    def send_chat_request(
+            self,
+            system_prompt: str,
+            user_prompt: str,
+            temperature: float = 0,
+            max_tokens: int = 4096,
+    ) -> str:
+        session: requests.Session = self.__init_session()
+        payload: dict = {
+            "model": self.__ENDPOINT_MODEL,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": system_prompt,
+
+                },
+                {
+                    "role": "user",
+                    "content": user_prompt,
+                },
+            ],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": False,            
+        }
+        for attempt in range(self.__MAX_RETRIES):
+            response = session.post(
+                self.__CHAT_COMPLETIONS_URL,
+                json=payload,
+                timeout=self.__REQUEST_TIMEOUT,                
+            )
+            if response.status_code == 503:
+                if attempt < self.__MAX_RETRIES - 1:
+                    time.sleep(self.__RETRY_DELAY)
+                    continue
+            response.raise_for_status()
+            result: dict = response.json()
+            try:
+                content: str = (
+                    result["choices"][0]["message"]["content"].strip()
+                )
+            except (KeyError, IndexError, TypeError) as error:
+                raise ValueError(
+                    f"Unexpected response format from Qwen: {result}"
+                ) from error
+            if not content:
+                raise ValueError("Qwen returned an empty response.")
+            return content
+        raise RuntimeError(
+            "The Hugging Face endpoint did not become available "
+            f"after {self.__MAX_RETRIES} attempts."
+        )
+    
