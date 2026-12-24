@@ -1,8 +1,8 @@
-import ollama
+import re
 import io
 import random
 import json
-from client import AzureClient
+from client import AzureClient,QwenClient
 from pydub import AudioSegment
 import azure.cognitiveservices.speech as speechsdk
 
@@ -24,31 +24,53 @@ class DuanWen:
         self.__reject_pile: list[str] = reject_pile
         self.__options: list[str] = options
         self.__voice_list: list[dict[str,str]] = self.__get_voice_list()
-        self.__PARSING_MODEL: str = "qwen3:1.7b"
         self.__SYSTEM_PROMPT: str = """
             你是一个中文教材文本结构分析助手。
 
             你的任务是识别输入文本的标题和正文。
 
-            规则：
+            【分析规则】
+
             1. 根据上下文判断哪个部分是文章标题。
             2. 不要假设第一行一定是标题。
             3. 区分课文标题、章节编号、副标题和正文。
             4. 保留所有原始中文内容。
             5. 不要翻译、总结或修改原文。
-            6. 如果无法确定标题，返回 null。
-            7. 正文必须保留原文的完整内容和顺序。
+            6. 如果无法确定标题，将 title 设置为空字符串。
+            7. 正文必须保留标题以外的全部原文内容和顺序。
+            8. 保留原文的段落结构和换行。
 
-            请只返回 JSON，格式如下：
+            【输出格式】
+
+            只返回一个有效的 JSON 对象。
+
+            JSON 必须且只能包含以下两个属性：
+
+            1. "title"：字符串，无法确定标题时返回空字符串。
+            2. "body"：字符串，包含标题以外的全部正文内容。
+
+            禁止添加 subtitle、confidence、reasoning 或其他属性。
+            禁止在 JSON 前后添加任何文字或 Markdown 代码块。
+
+            【输出示例】
 
             {
-                "title": "文章标题",
-                "subtitle": null,
-                "body": "文章正文",
-                "confidence": 0.0
+                "title": "第一次见面",
+                "body": "今天是星期一，天气很好。\\n\\n王明：你好！你叫什么名字？"
             }
         """
+        self.__USER_PROMPT: str = self.__get_user_prompt()
 
+    def __get_user_prompt(self) -> str:
+        user_prompt: str = f"""
+            请分析以下中文段文，识别标题并分离正文。
+
+            【原文】
+
+            {self.__text}
+        """
+        return user_prompt
+    
     def __get_synthesizer(self) -> speechsdk.SpeechSynthesizer:
         return speechsdk.SpeechSynthesizer(
             speech_config=self.__client,
@@ -66,24 +88,30 @@ class DuanWen:
     def __get_voice_index(self) -> int:
         return random.randrange(len(self.__voice_list))  
 
-    def __extract_title(self) -> str:
-        messages: list[dict[str, str]] = [
-            {"role": "system", "content": self.__SYSTEM_PROMPT},
-            {"role": "user", "content": self.__text}
-        ]
-        response = ollama.chat(
-            model=self.__PARSING_MODEL,
-            messages=messages,
-            options={
-                "temperature": 0
-            }
+    def __extract_title_and_body(self) -> tuple[str, str]:
+        if not self.__text.strip():
+            raise ValueError("Input cannot be empty.")
+        response: str = QwenClient().send_chat_request(
+            system_prompt=self.__SYSTEM_PROMPT,
+            user_prompt=self.__USER_PROMPT,
         )
-        return response.message.content
-    
-    def __get_title_and_body(self) -> tuple[str, str]:
-        response: str = self.__extract_title()
-        result: dict = json.loads(response)
-        return result["title"], result["body"]
+        response = re.sub(
+            r"<think>.*?</think>",
+            "",
+            response,
+            flags=re.DOTALL,
+        ).strip()
+        json_start: int = response.find("{")
+        json_end: int = response.rfind("}")
+        if json_start == -1 or json_end == -1:
+            raise ValueError(f"Qwen did not return valid JSON: {response}")
+        json_response: str = response[json_start:json_end + 1]
+        parsed: dict = json.loads(json_response)
+        title: str = parsed["title"]
+        body: str = parsed["body"]
+        if not isinstance(title, str) or not isinstance(body, str):
+            raise ValueError("response is not a string.")
+        return title, body
     
     def __get_combined(self, voice: str, locale: str, title: str, body: str) -> None:
         self.__client.set_speech_synthesis_output_format(
@@ -139,5 +167,5 @@ class DuanWen:
             else:
                 print(f"Result: {str(result.reason)}")
         else:
-            title, body = self.__get_title_and_body()
+            title, body = self.__extract_title_and_body()
             self.__get_combined(voice, locale, title, body)

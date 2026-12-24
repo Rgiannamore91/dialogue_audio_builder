@@ -7,8 +7,7 @@ def main():
         不好、睡不好，什么事情也干不下去。邻居看
         他这个样子，开导他说：“天是由大气聚集而
         成的，怎么会塌下来呢？”这人听了邻居的话，
-        心里还是不踏实，又担心太阳、月亮和星星会
-        掉下来。
+        心里还是不踏实，又担心太阳、月亮和星星会掉下来。
     """
     reject_pile = [
         "Microsoft Server Speech Text to Speech Voice (zh-CN-henan, YundengNeural)",
