@@ -142,7 +142,7 @@ class DuanWen:
             io.BytesIO(result_2.audio_data),
             format="mp3"            
         )
-        combined = audio_1 + AudioSegment.silent(duration=1500) + audio_2
+        combined = audio_1 + AudioSegment.silent(duration=500) + audio_2
         combined.export(f"{self.__save_location}/{self.__text_name}.mp3", format="mp3")
 
     def produce_duan_wen_narration(self) -> None:

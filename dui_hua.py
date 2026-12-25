@@ -1,8 +1,8 @@
-import ollama
+import re
 import io
 import random
 import json
-from client import AzureClient
+from client import AzureClient, QwenClient
 from pydub import AudioSegment
 import azure.cognitiveservices.speech as speechsdk
 
@@ -24,7 +24,6 @@ class DuiHua:
         self.__options: list[str] = options
         self.__character_info: dict[str, str] = character_info
         self.__client: AzureClient = AzureClient().get_client()
-        self.__PARSING_MODEL: str = "qwen3:1.7b"
         self.__SYSTEM_PROMPT: str = """
             你是一名中文教材对话文本分析助手。
 
@@ -45,6 +44,13 @@ class DuiHua:
             字典的值是朗读该文本的人物名称。
 
             【分类规则】
+
+            0. 旁白的可选性
+            - 并非所有文本都包含旁白。
+            - 如果原文只有人物对话，则只输出人物对话。
+            - 不得为了满足输出格式而自行生成旁白。
+            - 不得将人物对话改判为旁白，以确保输出中包含旁白。
+            - 只有原文中实际存在的标题、叙述性文字或其他需要朗读的旁白内容，才能标记为 "旁白"。
 
             1. 标题
             - 必须包含教材文章或对话的标题。
@@ -106,6 +112,7 @@ class DuiHua:
             - 如果无法确定某段文字属于哪个人物，不得擅自编造人物姓名。
             - 如果可以确定某段文字属于旁白，则将说话人标记为 "旁白"。
             - 如果无法确定某段文字是否属于旁白或人物对话，应采取最保守的判断。
+            - 如果无法确定某段文字是否属于旁白，不得仅仅因为缺少旁白而将其标记为旁白。
 
             【输出示例】
 
@@ -170,7 +177,6 @@ class DuiHua:
         for man, selected_male in zip(men, selected_males):
             character_voice_map[man] = male_voices[selected_male]
         if self.__has_narration:
-            combined_char = women + men
             combined_voices = female_voices + male_voices
             for key in character_voice_map:
                 if character_voice_map[key] in combined_voices:
@@ -189,17 +195,74 @@ class DuiHua:
             {self.__text}
         """
     
-    def __get_dialogue_map(self) -> list[dict[str, str]]:
-        response = ollama.chat(
-            model=self.__PARSING_MODEL,
-            messages=[
-                {"role": "system", "content": self.__SYSTEM_PROMPT},
-                {"role": "user", "content":  self.__build_user_prompt}
-            ],
-            format="json",
-            options={
-                "temperature": 0
-            }
+    def __get_dialogue_map_list(self) -> list[dict[str, str]]:
+        if not self.__text.strip():
+            raise ValueError("Input cannot be empty.")
+        response: str = QwenClient().send_chat_request(
+            system_prompt=self.__SYSTEM_PROMPT,
+            user_prompt=self.__build_user_prompt()
         )
-        result: dict = json.loads(response.message.content)
+        response = re.sub(
+            r"<think>.*?</think>",
+            "",
+            response,
+            flags=re.DOTALL,
+        ).strip()
+        json_start: int = response.find("{")
+        json_end: int = response.rfind("}")
+        if json_start == -1 or json_end == -1:
+            raise ValueError(f"Qwen did not return valid JSON: {response}")
+        json_response: str = response[json_start:json_end + 1]        
+        result: dict = json.loads(json_response)
         return result["dialogue"]
+
+    def produce_dialogue_performance(self) -> None:
+        self.__client.set_speech_synthesis_output_format(
+            speechsdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3
+        )
+        lines: list[dict[str, str]] = self.__get_dialogue_map_list()
+        character_voice_map: dict[str, str] = self.__get_character_voice_map()
+        results: list = []
+        for line in lines:
+            raw_dialogue = next(iter(line))
+            character = line[raw_dialogue]
+            dialogue = raw_dialogue.strip()
+            dialogue = re.sub(
+                rf"^\s*{re.escape(character)}\s*[：:]\s*",
+                "",
+                dialogue,
+            )
+            if not dialogue:
+                continue
+            self.__client.speech_synthesis_voice_name = character_voice_map[character]
+            synthesizer: speechsdk.SpeechSynthesizer = speechsdk.SpeechSynthesizer(
+                speech_config=self.__client,
+                audio_config=None
+            )
+            result = synthesizer.speak_text_async(dialogue).get()
+            if result.reason == speechsdk.ResultReason.Canceled:
+                details = result.cancellation_details
+
+                print("Cancellation reason:", details.reason)
+                print("Cancellation error code:", details.error_code)
+                print("Cancellation details:", details.error_details)
+
+                raise RuntimeError("Azure title synthesis failed.")
+            results.append(result)
+        audio_segments: list[AudioSegment] = []
+        for item in results:
+            audio_segment: AudioSegment = AudioSegment.from_file(
+                io.BytesIO(item.audio_data),
+                format="mp3"
+            )
+            audio_segments.append(audio_segment)
+        combined: AudioSegment = AudioSegment.empty()
+        for i in range(len(audio_segments)):
+            if i < len(audio_segments) - 1:
+                combined += audio_segments[i] + AudioSegment.silent(duration=500)
+            else:
+                combined += audio_segments[i]
+        combined.export(
+            f"{self.__save_location}/{self.__text_name}.mp3", 
+            format="mp3",
+        )

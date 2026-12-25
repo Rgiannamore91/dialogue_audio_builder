@@ -159,6 +159,7 @@ class QwenClient:
         session.headers.update({
             "Authorization": f"Bearer {self.__HF_TOKEN}",
             "Content-Type": "application/json",
+            "X-Scale-Up-Timeout": "600",
             "Accept": "application/json", 
         })
         return session
@@ -195,8 +196,11 @@ class QwenClient:
                 timeout=self.__REQUEST_TIMEOUT,                
             )
             if response.status_code == 503:
+                print("Hugging Face 503 response:")
+                print(response.text)                
                 if attempt < self.__MAX_RETRIES - 1:
                     time.sleep(self.__RETRY_DELAY)
+
                     continue
             response.raise_for_status()
             result: dict = response.json()
@@ -215,4 +219,3 @@ class QwenClient:
             "The Hugging Face endpoint did not become available "
             f"after {self.__MAX_RETRIES} attempts."
         )
-    
