@@ -2,6 +2,7 @@ import re
 import io
 import random
 import json
+import time
 from client import AzureClient,QwenClient
 from pydub import AudioSegment
 import azure.cognitiveservices.speech as speechsdk
@@ -23,7 +24,7 @@ class DuanWen:
         self.__client: AzureClient = AzureClient().get_client()
         self.__reject_pile: list[str] = reject_pile
         self.__options: list[str] = options
-        self.__voice_list: list[dict[str,str]] = self.__get_voice_list()
+        self.__voice_list: list[str] = self.__get_voice_list()
         self.__SYSTEM_PROMPT: str = """
             你是一个中文教材文本结构分析助手。
 
@@ -77,12 +78,12 @@ class DuanWen:
             audio_config=None,
         )
 
-    def __get_voice_list(self) -> list[dict[str,str]]:
+    def __get_voice_list(self) -> list[str]:
         voices: list[speechsdk.VoiceInfo] = self.__get_synthesizer().get_voices_async().get()
         voice_list: list[dict[str,str]] = []
         for voice in voices.voices:
             if str(voice.locale) in self.__options and str(voice.name) not in self.__reject_pile:
-                voice_list.append({str(voice.name): str(voice.locale)})
+                voice_list.append(str(voice.name))
         return voice_list
 
     def __get_voice_index(self) -> int:
@@ -113,27 +114,43 @@ class DuanWen:
             raise ValueError("response is not a string.")
         return title, body
     
-    def __get_combined(self, voice: str, locale: str, title: str, body: str) -> None:
-        self.__client.set_speech_synthesis_output_format(
-            speechsdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3
-        )
-        synthesizer = speechsdk.SpeechSynthesizer(
-            speech_config=self.__client,
-            audio_config=None
-        )
-        
-        self.__client.speech_synthesis_voice_name = voice
-        result_1 = synthesizer.speak_text_async(title).get()
-        result_2 = synthesizer.speak_text_async(body).get()
+    def __get_combined(self, voice: str, title: str, body: str) -> None:
+        max_attempts: int = 3
+        synthesis_successful: bool = False
+        for attempt in range(1, max_attempts+1):
+            try:
+                self.__client.set_speech_synthesis_output_format(
+                    speechsdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3
+                )
+                synthesizer = speechsdk.SpeechSynthesizer(
+                    speech_config=self.__client,
+                    audio_config=None
+                )
+                
+                self.__client.speech_synthesis_voice_name = voice
+                result_1 = synthesizer.speak_text_async(title).get()
+                result_2 = synthesizer.speak_text_async(body).get()
 
-        if result_1.reason == speechsdk.ResultReason.Canceled:
-            details = result_1.cancellation_details
+                if result_1.reason == speechsdk.ResultReason.Canceled:
+                    details = result_1.cancellation_details
 
-            print("Cancellation reason:", details.reason)
-            print("Cancellation error code:", details.error_code)
-            print("Cancellation details:", details.error_details)
+                    print("Cancellation reason:", details.reason)
+                    print("Cancellation error code:", details.error_code)
+                    print("Cancellation details:", details.error_details)
 
-            raise RuntimeError("Azure title synthesis failed.")
+                    raise RuntimeError("Azure title synthesis failed.")
+                synthesis_successful = True
+                break
+            except Exception as e:
+                error_message = str(e)
+                print(f"Azure synthesis attempt {attempt} raised: {e}")
+
+            if attempt < max_attempts:
+                time.sleep(attempt * 2)
+        if not synthesis_successful:
+            raise RuntimeError(
+                f"Azure synthesis failed after {max_attempts} attempts: {error_message}"
+            )
         audio_1 = AudioSegment.from_file(
             io.BytesIO(result_1.audio_data),
             format="mp3"
@@ -146,26 +163,40 @@ class DuanWen:
         combined.export(f"{self.__save_location}/{self.__text_name}.mp3", format="mp3")
 
     def produce_duan_wen_narration(self) -> None:
-        voice_dict: dict[str, str] = self.__voice_list[self.__get_voice_index()]
-        voice: str = next(iter(voice_dict))
-        locale: str = voice_dict[voice]
+        voice: str = self.__voice_list[self.__get_voice_index()]
         if not self.__has_title:
-            self.__client.speech_synthesis_voice_name = voice
-            audio_config: speechsdk.audio.AudioOutputConfig = speechsdk.audio.AudioOutputConfig(
-                filename=f"{self.__save_location}/{self.__text_name}.mp3"
-            )
-            synthesizer: speechsdk.SpeechSynthesizer = speechsdk.SpeechSynthesizer(
-                speech_config=self.__client,
-                audio_config=audio_config
-            )
-            result: speechsdk.SpeechSynthesisResult = synthesizer.speak_text_async(self.__text).get()
+            max_attempts: int = 3
+            synthesis_successful: bool = False
+            for attempt in range(1, max_attempts+1):
+                try:                   
+                    self.__client.speech_synthesis_voice_name = voice
+                    audio_config: speechsdk.audio.AudioOutputConfig = speechsdk.audio.AudioOutputConfig(
+                        filename=f"{self.__save_location}/{self.__text_name}.mp3"
+                    )
+                    synthesizer: speechsdk.SpeechSynthesizer = speechsdk.SpeechSynthesizer(
+                        speech_config=self.__client,
+                        audio_config=audio_config
+                    )
+                    result: speechsdk.SpeechSynthesisResult = synthesizer.speak_text_async(self.__text).get()
 
-            if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
-                print(f"{self.__text_name}'s sample saved successfully.")
-            elif result.reason == speechsdk.ResultReason.Canceled:
-                print("Cancellation details:", result.cancellation_details.error_details)
-            else:
-                print(f"Result: {str(result.reason)}")
+                    if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
+                        print(f"{self.__text_name}'s sample saved successfully.")
+                    elif result.reason == speechsdk.ResultReason.Canceled:
+                        print("Cancellation details:", result.cancellation_details.error_details)
+                    else:
+                        print(f"Result: {str(result.reason)}")
+                    synthesis_successful = True
+                    break
+                except Exception as e:
+                    error_message = str(e)
+                    print(f"Azure synthesis attempt {attempt} raised: {e}")
+
+                if attempt < max_attempts:
+                    time.sleep(attempt * 2)
+            if not synthesis_successful:
+                raise RuntimeError(
+                    f"Azure synthesis failed after {max_attempts} attempts: {error_message}"
+                )
         else:
             title, body = self.__extract_title_and_body()
-            self.__get_combined(voice, locale, title, body)
+            self.__get_combined(voice, title, body)
