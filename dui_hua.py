@@ -2,6 +2,7 @@ import re
 import io
 import random
 import json
+import time
 from client import AzureClient, QwenClient
 from pydub import AudioSegment
 import azure.cognitiveservices.speech as speechsdk
@@ -217,38 +218,54 @@ class DuiHua:
         return result["dialogue"]
 
     def produce_dialogue_performance(self) -> None:
-        self.__client.set_speech_synthesis_output_format(
-            speechsdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3
-        )
-        lines: list[dict[str, str]] = self.__get_dialogue_map_list()
-        character_voice_map: dict[str, str] = self.__get_character_voice_map()
-        results: list = []
-        for line in lines:
-            raw_dialogue = next(iter(line))
-            character = line[raw_dialogue]
-            dialogue = raw_dialogue.strip()
-            dialogue = re.sub(
-                rf"^\s*{re.escape(character)}\s*[：:]\s*",
-                "",
-                dialogue,
-            )
-            if not dialogue:
-                continue
-            self.__client.speech_synthesis_voice_name = character_voice_map[character]
-            synthesizer: speechsdk.SpeechSynthesizer = speechsdk.SpeechSynthesizer(
-                speech_config=self.__client,
-                audio_config=None
-            )
-            result = synthesizer.speak_text_async(dialogue).get()
-            if result.reason == speechsdk.ResultReason.Canceled:
-                details = result.cancellation_details
+        max_attempts: int = 3
+        synthesis_successful: bool = False
+        for attempt in range(1, max_attempts+1):
+            try:
+                self.__client.set_speech_synthesis_output_format(
+                    speechsdk.SpeechSynthesisOutputFormat.Audio24Khz48KBitRateMonoMp3
+                )
+                lines: list[dict[str, str]] = self.__get_dialogue_map_list()
+                character_voice_map: dict[str, str] = self.__get_character_voice_map()
+                results: list = []
+                for line in lines:
+                    raw_dialogue = next(iter(line))
+                    character = line[raw_dialogue]
+                    dialogue = raw_dialogue.strip()
+                    dialogue = re.sub(
+                        rf"^\s*{re.escape(character)}\s*[：:]\s*",
+                        "",
+                        dialogue,
+                    )
+                    if not dialogue:
+                        continue
+                    self.__client.speech_synthesis_voice_name = character_voice_map[character]
+                    synthesizer: speechsdk.SpeechSynthesizer = speechsdk.SpeechSynthesizer(
+                        speech_config=self.__client,
+                        audio_config=None
+                    )
+                    result = synthesizer.speak_text_async(dialogue).get()
+                    if result.reason == speechsdk.ResultReason.Canceled:
+                        details = result.cancellation_details
 
-                print("Cancellation reason:", details.reason)
-                print("Cancellation error code:", details.error_code)
-                print("Cancellation details:", details.error_details)
+                        print("Cancellation reason:", details.reason)
+                        print("Cancellation error code:", details.error_code)
+                        print("Cancellation details:", details.error_details)
 
-                raise RuntimeError("Azure title synthesis failed.")
-            results.append(result)
+                        raise RuntimeError("Azure title synthesis failed.")
+                    results.append(result)
+                synthesis_successful = True
+                break
+            except Exception as e:
+                error_message = str(e)
+                print(f"Azure synthesis attempt {attempt} raised: {e}")
+
+            if attempt < max_attempts:
+                time.sleep(attempt * 2)
+        if not synthesis_successful:
+            raise RuntimeError(
+                f"Azure synthesis failed after {max_attempts} attempts: {error_message}"
+            )
         audio_segments: list[AudioSegment] = []
         for item in results:
             audio_segment: AudioSegment = AudioSegment.from_file(
